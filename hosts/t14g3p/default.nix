@@ -1,16 +1,11 @@
 { config, pkgs, lib, ... }:
 
 {
-  imports = [ ./hardware-configuration.nix ../../modules/zram.nix ../../modules/overlays.nix];
+  imports = [ ./hardware-configuration.nix ];
   
   # ---- Hostname ----
   networking.hostName = "t14g3p";
 
-  # ADD THIS TO YOUR GLOBAL SYSTEM CONFIGURATION (e.g., configuration.nix)
-  networking.firewall = {
-    allowedTCPPorts = [ 53317 ];
-    allowedUDPPorts = [ 53317 ];
-  };
 
   # memtest86+
   boot.loader.systemd-boot.memtest86.enable = true;
@@ -38,17 +33,14 @@
   services.power-profiles-daemon.enable = true;
   services.thermald.enable = true;   # Intel thermal management daemon
 
-  # Automatic display power-off and idle suspend are safe on this Intel laptop,
-  # but must not leak into the shared Home Manager profile (the NVIDIA desktop
-  # can freeze during the DPMS off/on lock sequence).
   home-manager.users.fedal.services.hypridle.settings.listener = lib.mkAfter [
     {
-      timeout = 360;                 # 6 min -> turn off screen (DPMS off)
-      on-timeout = "hyprctl dispatch dpms off";
-      on-resume = "hyprctl dispatch dpms on";
+      timeout = 360;
+      on-timeout = "hyprctl dispatch 'hl.dsp.dpms({action=\"disable\"})'";
+      on-resume = "hyprctl dispatch 'hl.dsp.dpms({action=\"enable\"})'";
     }
     {
-      timeout = 900;                 # 15 min -> suspend on prolonged idle
+      timeout = 900;
       on-timeout = "systemctl suspend";
     }
   ];
@@ -66,8 +58,6 @@
   services.fprintd.enable = true;
   systemd.services.fprintd.serviceConfig.TimeoutStopSec = 5;
 
-  # ---- Firmware updates via LVFS ----
-  services.fwupd.enable = true;
 
   # ---- Lid behavior ----
   # Hyprland's clamshell.sh owns lid handling so a docked laptop keeps running

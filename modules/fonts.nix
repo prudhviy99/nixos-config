@@ -1,16 +1,13 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   fonts.packages = with pkgs; [
-    # Programming font with icons (waybar needs the icons, ghostty/nvim use the font)
-    nerd-fonts.jetbrains-mono
-
-    # General use
+    nerd-fonts.jetbrains-mono   # terminal / editor / bar
+    nerd-fonts.symbols-only     # icon fallback for any font
+    inter                       # clean UI sans for the bar, launcher, notifications
     noto-fonts
     noto-fonts-color-emoji
     noto-fonts-cjk-sans
-
-    # Icon font waybar/wofi configs commonly reference
     font-awesome
   ];
 
@@ -18,9 +15,9 @@
     enable = true;
     defaultFonts = {
       monospace = [ "JetBrainsMono Nerd Font" ];
-      sansSerif = [ "Noto Sans" ];
-      serif     = [ "Noto Serif" ];
-      emoji     = [ "Noto Color Emoji" ];
+      sansSerif = [ "Inter" "Noto Sans" ];
+      serif = [ "Noto Serif" ];
+      emoji = [ "Noto Color Emoji" ];
     };
   };
 }

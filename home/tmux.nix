@@ -51,32 +51,34 @@
       bind k select-pane -U
       bind l select-pane -R
 
-      # ---- Rosé Pine status bar — transparent, matches ghostty's translucent black bg ----
-      # muted #6e6a86 · text #e0def4 · iris #c4a7e7 · foam #9ccfd8
-      # gold #f6c177 · love #eb6f92
+      # ---- Kanagawa status bar — transparent, matches ghostty's translucent black bg ----
+      # fujiGray #727169 · fujiWhite #dcd7ba · crystalBlue #7e9cd8 · springBlue #7fb4ca
+      # carpYellow #e6c384 · waveRed #e46876
 
       set -g status-interval 5
-      set -g status-style "bg=default,fg=#6e6a86"
+      set -g status-style "bg=default,fg=#727169"
 
       set -g status-left-length 20
       set -g status-right-length 30
-      set -g status-left "#[fg=#c4a7e7] #S "
-      set -g status-right "#[fg=#6e6a86]%H:%M "
+      set -g status-left "#[fg=#7e9cd8] #S "
+      set -g status-right "#[fg=#727169]%H:%M "
 
-      setw -g window-status-format "#[fg=#6e6a86] #I:#W "
-      setw -g window-status-current-format "#[fg=#e0def4,bold] #I:#W "
-      setw -g window-status-activity-style "fg=#eb6f92"
-      setw -g window-status-bell-style "fg=#f6c177,bold"
+      setw -g window-status-format "#[fg=#727169] #I:#W "
+      setw -g window-status-current-format "#[fg=#dcd7ba,bold] #I:#W "
+      setw -g window-status-activity-style "fg=#e46876"
+      setw -g window-status-bell-style "fg=#e6c384,bold"
 
-      set -g pane-border-style "fg=#26233a"
-      set -g pane-active-border-style "fg=#403d52"
+      set -g pane-border-style "fg=#2a2a37"
+      set -g pane-active-border-style "fg=#54546d"
 
-      set -g message-style "fg=#e0def4,bg=default"
-      set -g message-command-style "fg=#e0def4,bg=default"
-      set -g mode-style "fg=#191724,bg=#c4a7e7"
+      set -g message-style "fg=#dcd7ba,bg=default"
+      set -g message-command-style "fg=#dcd7ba,bg=default"
+      set -g mode-style "fg=#16161d,bg=#7e9cd8"
 
-      set -g clock-mode-colour "#9ccfd8"
+      set -g clock-mode-colour "#7fb4ca"
       set -g clock-mode-style 24
+      set -g renumber-windows on
+      set -as terminal-features ",xterm-ghostty:RGB"
     '';
   };
 

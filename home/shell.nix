@@ -28,9 +28,11 @@
       # NixOS shortcuts you'll use constantly
       # Keep the flake output name aligned with networking.hostName on each host.
       # This lets the same Home Manager configuration rebuild the correct machine.
-      rebuild  = "sudo nixos-rebuild switch --flake ~/nixos-config#$(hostname -s)";
-      update   = "nix flake update ~/nixos-config";
-      cleanup  = "sudo nix-collect-garbage --delete-older-than 14d";
+      rebuild  = "nh os switch";                           # build + switch this host
+      update   = "nix flake update --flake ~/nixos-config"; # refresh flake.lock only
+      upgrade  = "nh os switch --update";                  # update inputs + switch
+      cleanup  = "nh clean all --keep 5 --keep-since 14d";
+      conf     = "cd ~/nixos-config";
     };
 
     initContent = ''

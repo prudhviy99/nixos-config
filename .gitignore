@@ -3,3 +3,7 @@
 # nvim runtime state — must stay writable at ~/.config/nvim/, not managed by home-manager
 home/nvim/lazy-lock.json
 home/nvim/lazyvim.json
+
+# Local Nix build links
+/result
+/result-*

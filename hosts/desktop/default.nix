@@ -1,14 +1,15 @@
 { config, pkgs, lib, ... }:
 {
-  imports = [ ./hardware-configuration.nix ../../modules/zram.nix ../../modules/overlays.nix];
+  imports = [ ./hardware-configuration.nix ];
 
   networking.hostName = "desktop";
 
-  # ADD THIS TO YOUR GLOBAL SYSTEM CONFIGURATION (e.g., configuration.nix)
-  networking.firewall = {
-    allowedTCPPorts = [ 53317 ];
-    allowedUDPPorts = [ 53317 ];
-  };
+  # ---- OpenRGB: udev rules + SMBus access for RGB control without root ----
+  services.udev.packages = [ pkgs.openrgb ];
+  boot.kernelModules = [ "i2c-dev" "i2c-piix4" ];
+  boot.kernelParams = [ "acpi_enforce_resources=lax" ];
+  users.users.fedal.extraGroups = [ "i2c" ];
+  environment.systemPackages = [ pkgs.openrgb ];
 
   # --- Remote access: SSH + Ollama from other devices on the LAN ---
   # Only reachable on the local network — no router port-forwarding involved.
@@ -31,11 +32,6 @@
   };
 
 
-  # --- Bootloader (only if your modules/common.nix doesn't already set one) ---
-  # If common.nix already enables systemd-boot, DELETE this block to avoid a clash.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
-  boot.loader.efi.canTouchEfiVariables = true;
 
   # --- RTX 5080 (Blackwell): OPEN modules are mandatory ---
   services.xserver.videoDrivers = [ "nvidia" ];
@@ -56,7 +52,6 @@
 
   # --- Wayland / Electron / hardware video decode ---
   environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1";          # runs Electron/Chromium (Discord, VSCode) natively on Wayland -> clean screenshare
     LIBVA_DRIVER_NAME = "nvidia";  # VA-API decode through nvidia
     # Recommended by the Hyprland wiki for NVIDIA + wlroots stability
     # (mitigates compositor freezes/black-screen-on-resume with the nvidia driver).
@@ -65,13 +60,8 @@
     NVD_BACKEND = "direct";
   };
 
-  # --- Firmware for webcams and other USB peripherals ---
-  hardware.enableRedistributableFirmware = true;
 
   # --- Desktop apps ---
-  environment.systemPackages = with pkgs; [
-    discord
-    pavucontrol      # pick the Topping DAC as default sink/source
-    wl-clipboard
-  ];
+  # NVIDIA can freeze on the DPMS off/on + lock sequence, so this host only
+  # gets the shared dim + lock idle steps (no DPMS-off or suspend listeners).
 }

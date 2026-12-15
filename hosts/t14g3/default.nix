@@ -7,11 +7,6 @@
   # ---- Hostname ----
   networking.hostName = "t14g3";
 
-  # ADD THIS TO YOUR GLOBAL SYSTEM CONFIGURATION (e.g., configuration.nix)
-  networking.firewall = {
-    allowedTCPPorts = [ 53317 ];
-    allowedUDPPorts = [ 53317 ];
-  };
 
   
   # fix screen flickering
@@ -24,7 +19,7 @@
     options iwlmvm power_scheme=1
   '';
 
-  # ---- Intel CPU microcode (10th gen on T14s Gen 1 Intel) ----
+  # ---- Intel CPU microcode ----
   hardware.cpu.intel.updateMicrocode = true;
 
   # ---- Intel iGPU acceleration (UHD Graphics) ----
@@ -64,14 +59,10 @@
   };
   services.thermald.enable = true;   # Intel thermal management daemon
 
-  # ---- Fingerprint reader (Synaptics WBDI on the T14s Gen 1) ----
+  # ---- Fingerprint reader ----
   services.fprintd.enable = true;
   systemd.services.fprintd.serviceConfig.TimeoutStopSec = 5;
 
-  # ---- Firmware updates via LVFS (Lenovo pushes BIOS through this) ----
-  services.fwupd.enable = true;
-
-  # After first boot, run: fwupdmgr refresh && fwupdmgr update
 
   # ---- Lid behavior ----
   services.logind.settings.Login = {

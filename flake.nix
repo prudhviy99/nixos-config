@@ -1,113 +1,68 @@
 {
-  description = "Prudhvi's NixOS config";
+  description = "Prudhvi's NixOS — minimal Kanagawa Hyprland";
+
   inputs = {
-    # nixpkgs: the package set. Using unstable because Hyprland and Ghostty
-    # move fast and the stable channel lags. Swap to "nixos-25.11" later if
-    # you want to trade fresh packages for stability.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Stable release branch for the base system. Fast-moving AI tooling is
+    # pulled from unstable through modules/overlays.nix instead.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    codex-cli-nix.url = "github:sadjow/codex-cli-nix";
-
-    # home-manager: user-environment manager.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";   # use the same nixpkgs, not its own
-    };
-    stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Build-time theming for GTK/Qt/cursor/console (Kanagawa)
+    stylix = {
+      url = "github:nix-community/stylix/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Codex ships faster than nixpkgs; this flake tracks upstream releases.
+    codex-cli-nix.url = "github:sadjow/codex-cli-nix";
   };
-  outputs = { self, nixpkgs, home-manager, ... }@inputs:
-  let
-    system = "x86_64-linux";
-  in {
-    # One entry per host.
-    nixosConfigurations.t14s = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/t14s
-        ./modules/common.nix
-        ./modules/hyprland.nix
-        ./modules/fonts.nix
-        inputs.stylix.nixosModules.stylix
-        ./modules/theme.nix
-        # Wire home-manager into the NixOS build
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.fedal = import ./home/fedal.nix;
-          home-manager.extraSpecialArgs = { inherit inputs; };
-        }
-      ];
+
+  outputs = { self, nixpkgs, home-manager, stylix, ... }@inputs:
+    let
+      system = "x86_64-linux";
+
+      # Every host shares the same module stack; only ./hosts/<name> differs.
+      # The flake output name must match networking.hostName so `nh os switch`
+      # and the `rebuild` alias pick the right machine automatically.
+      mkHost = host: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./hosts/${host}
+          ./modules
+          stylix.nixosModules.stylix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              # Move pre-existing dotfiles aside instead of failing activation.
+              backupFileExtension = "hm-bak";
+              extraSpecialArgs = { inherit inputs; };
+              users.fedal = import ./home;
+            };
+          }
+        ];
+      };
+
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = [ (import ./pkgs) ];
+      };
+    in
+    {
+      nixosConfigurations = nixpkgs.lib.genAttrs [ "t14s" "t14g3" "t14g3p" "desktop" ] mkHost;
+
+      # Locally packaged apps, buildable on their own:  nix build .#claude-desktop
+      packages.${system} = {
+        inherit (pkgs) claude-desktop grok-bot;
+      };
+
+      formatter.${system} = pkgs.nixfmt;
     };
-
-    nixosConfigurations.t14g3 = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/t14g3
-        ./modules/common.nix
-        ./modules/hyprland.nix
-        ./modules/fonts.nix
-        inputs.stylix.nixosModules.stylix
-        ./modules/theme.nix
-        # Wire home-manager into the NixOS build
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.fedal = import ./home/fedal.nix;
-          home-manager.extraSpecialArgs = { inherit inputs; };
-        }
-      ];
-    };
-    
-    nixosConfigurations.t14g3p = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit inputs; };
-      modules = [
-	./hosts/t14g3p
-	./modules/common.nix
-	./modules/hyprland.nix
-	./modules/fonts.nix
-	inputs.stylix.nixosModules.stylix
-	./modules/theme.nix
-	# Wire home-manager into the NixOS build
-	home-manager.nixosModules.home-manager
-	{
-	  home-manager.useGlobalPkgs = true;
-	  home-manager.useUserPackages = true;
-	  home-manager.users.fedal = import ./home/fedal.nix;
-	  home-manager.extraSpecialArgs = { inherit inputs; };
-	}
-      ];
-     };
-
-
-
-    nixosConfigurations.desktop = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/desktop
-        ./modules/common.nix
-        ./modules/hyprland.nix
-        ./modules/fonts.nix
-        inputs.stylix.nixosModules.stylix
-        ./modules/theme.nix
-        # Wire home-manager into the NixOS build
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.fedal = import ./home/fedal.nix;
-          home-manager.extraSpecialArgs = { inherit inputs; };
-        }
-      ];
-    };
-  };
 }

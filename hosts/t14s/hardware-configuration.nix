@@ -14,19 +14,18 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/47d9eb1b-d2a5-4c79-8c60-0b32fccc539f";
+    { device = "/dev/disk/by-uuid/5a9e7bf6-00ef-432a-b471-154a336081b7";
       fsType = "ext4";
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/EDDB-81D7";
+    { device = "/dev/disk/by-uuid/48ED-CA35";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
-  swapDevices =
-    [ { device = "/dev/disk/by-uuid/12645655-924d-4274-8756-b79e5c13cdf4"; }
-    ];
+  # This install has no swap partition; zram (modules/zram.nix) covers swap.
+  swapDevices = [ ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
