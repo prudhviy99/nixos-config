@@ -43,6 +43,21 @@ in
     antigravity-cli
   ];
 
+  # Claude Code status line → feeds the bar's Agents panel (plan usage, context).
+  # Only the `statusLine` key is touched, and only if unset or already ours.
+  home.activation.claudeStatusLine = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.claude/settings.json"
+    run mkdir -p "$HOME/.claude"
+    [[ -s "$f" ]] || echo '{}' > "$f"
+    tmp=$(mktemp)
+    if ${pkgs.jq}/bin/jq 'if (.statusLine == null or .statusLine.command == "claude-statusline")
+                  then .statusLine = {type: "command", command: "claude-statusline", padding: 1, refreshInterval: 30}
+                  else . end' "$f" > "$tmp"; then
+      run install -m600 "$tmp" "$f"
+    fi
+    rm -f "$tmp"
+  '';
+
   xdg.desktopEntries = lib.mapAttrs (id: app: {
     inherit (app) name icon;
     genericName = "AI assistant";

@@ -1,6 +1,6 @@
 -- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │ Hyprland 0.57 · Lua config · ~/nixos-config/home/desktop/hypr            │
--- │ Minimal Kanagawa on black · waybar · fuzzel · mako · hyprlock            │
+-- │ Minimal Kanagawa on black · quickshell · rofi · mako · hyprlock          │
 -- │ Tuned for speed on Intel UHD: light blur, no glow, short animations.     │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -142,7 +142,7 @@ hl.window_rule({ name = "pip", match = { title = "^(Picture[- ]in[- ]Picture)$" 
     float = true, pin = true, keep_aspect_ratio = true, size = "28% 28%", move = "71% 69%" })
 
 -- Light blur behind the bar and menus.
-for _, ns in ipairs({ "waybar", "launcher", "notifications" }) do
+for _, ns in ipairs({ "qs-bar", "rofi", "notifications" }) do
     hl.layer_rule({ name = "blur-" .. ns, match = { namespace = "^" .. ns .. "$" }, blur = true, ignore_alpha = 0.5 })
 end
 -- Scratch terminal: Super+S drops down a terminal that keeps running.
@@ -168,20 +168,22 @@ run("SUPER + SHIFT + F",      "nautilus",                       "Files")
 run("SUPER + A",              "menu-ai",                        "AI apps")
 
 -- Menus & shell
-run("SUPER + Space",          "fuzzel",                         "App launcher")
+run("SUPER + Space",          "rofi -show drun -theme ~/.config/rofi/launcher.rasi", "App launcher")
 run("SUPER + Escape",         "menu-power",                     "Power menu")
 run("SUPER + CTRL + V",       "menu-clipboard",                 "Clipboard history")
 run("SUPER + SHIFT + W",      "wall",                           "Wallpaper (black or image)")
 run("SUPER + slash",          "menu-keys",                      "Keybinding cheatsheet")
-run("SUPER + CTRL + W",       "ghostty --class=net-tui -e wifitui", "Wi-Fi")
-run("SUPER + CTRL + B",       "ghostty --class=bt-tui -e bluetui",  "Bluetooth")
-run("SUPER + CTRL + A",       "ghostty --class=audio-tui -e wiremix", "Audio mixer")
+run("SUPER + CTRL + W",       "qs ipc call bar toggle wifi",      "Wi-Fi panel")
+run("SUPER + CTRL + B",       "qs ipc call bar toggle bluetooth", "Bluetooth panel")
+run("SUPER + CTRL + A",       "qs ipc call bar toggle audio",     "Sound panel")
+run("SUPER + C",              "qs ipc call bar toggle calendar",  "Calendar")
+run("SUPER + I",              "qs ipc call bar toggle agents",    "AI agents panel")
 run("SUPER + comma",          "makoctl dismiss",                "Dismiss notification")
 run("SUPER + SHIFT + comma",  "makoctl dismiss --all",          "Dismiss all notifications")
 run("SUPER + N",              "dnd toggle",                     "Do not disturb")
 run("SUPER + CTRL + F",       "focus toggle",                   "Focus timer (25 min, DND)")
 run("SUPER + Z",              "rice-zen",                       "Zen mode (no gaps / bar)")
-run("SUPER + SHIFT + Space",  "pkill -SIGUSR1 waybar",          "Toggle bar")
+run("SUPER + SHIFT + Space",  "qs ipc call bar toggleBar",      "Toggle bar")
 run("SUPER + P",              "hyprpicker -a",                  "Color picker")
 
 -- Session
@@ -279,4 +281,5 @@ hl.on("config.reloaded", function() hl.exec_cmd(clamshell .. "reconcile") end)
 hl.on("hyprland.start", function()
     hl.exec_cmd(clamshell .. "reconcile")
     hl.exec_cmd("wall restore")   -- black by default: no wallpaper daemon at all
+    hl.exec_cmd("charge-limit restore")   -- your chosen battery charge limit
 end)

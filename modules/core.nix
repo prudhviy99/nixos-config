@@ -102,7 +102,14 @@
   # ---- Services ----
   virtualisation.docker.enable = true;
   services.fstrim.enable = true;
-  services.upower.enable = true;     # battery info for waybar / desktop
+  # Let wheel users change the battery charge limit (bar battery panel /
+  # `charge-limit`) without sudo. No-op on machines without these files.
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT[0-9]", ATTR{charge_control_end_threshold}=="*", \
+      RUN+="${pkgs.coreutils}/bin/chgrp wheel /sys%p/charge_control_start_threshold /sys%p/charge_control_end_threshold", \
+      RUN+="${pkgs.coreutils}/bin/chmod g+w /sys%p/charge_control_start_threshold /sys%p/charge_control_end_threshold"
+  '';
+  services.upower.enable = true;     # battery info for the bar
   services.udisks2.enable = true;    # removable media
   services.fwupd.enable = true;      # firmware updates: fwupdmgr refresh && fwupdmgr update
   services.printing.enable = true;

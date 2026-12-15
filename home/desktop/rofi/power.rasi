@@ -1,0 +1,13 @@
+/* a single row of big icon buttons */
+@import "base.rasi"
+window { width: 470px; }
+mainbox { padding: 18px; spacing: 16px; children: [ inputbar, listview ]; }
+inputbar { background-color: transparent; border: 0; padding: 0 4px; children: [ prompt, textbox-uptime ]; }
+prompt { font: "JetBrainsMono Nerd Font Bold 12"; text-color: @white; }
+textbox-uptime { expand: true; horizontal-align: 1; text-color: @gray; str: ""; }
+listview { columns: 5; lines: 1; spacing: 10px; layout: vertical; fixed-columns: true; }
+element { padding: 20px 0; border-radius: 12px; background-color: @ink1; border: 1px; border-color: @ink4; }
+element normal.normal, element alternate.normal { background-color: @ink1; }
+element selected.normal { background-color: @blue; text-color: #16161d; border: 1px; border-color: @blue; }
+element-text { font: "JetBrainsMono Nerd Font 22"; horizontal-align: 0.5; }
+element-icon { enabled: false; }

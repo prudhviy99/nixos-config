@@ -1,0 +1,11 @@
+@import "base.rasi"
+configuration {
+    modi: "drun,run";
+    drun-display-format: "{name}";
+    run-command: "uwsm app -- {cmd}";
+    display-drun: "";
+    display-run: "";
+}
+window { width: 560px; }
+prompt { font: "JetBrainsMono Nerd Font 13"; }
+listview { lines: 8; }

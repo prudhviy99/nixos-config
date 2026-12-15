@@ -1,0 +1,5 @@
+/* lists: wifi, bluetooth, clipboard, AI, wallpaper, keybinds */
+@import "base.rasi"
+window { width: 460px; }
+listview { lines: 9; fixed-height: false; }
+element-icon { size: 18px; }

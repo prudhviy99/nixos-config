@@ -20,8 +20,10 @@ modules/                system (NixOS), shared
   fonts.nix · zram.nix · overlays.nix (AI CLIs from unstable + ./pkgs)
 pkgs/                   claude-desktop, grok-bot (pinned by hash)
 home/
-  desktop/default.nix   waybar · fuzzel · mako · hyprlock · hypridle — all styling here
-  desktop/scripts.nix   menus, OSD, focus timer, DND, wallpaper, screenshot/record
+  desktop/default.nix   bar service · mako · hyprlock · hypridle
+  desktop/shell/        Quickshell bar: Theme.qml (colors), Bar.qml (plugin list), plugins/, components/
+  desktop/rofi/         launcher + menu theme (Kanagawa on black)
+  desktop/scripts.nix   menus (power, Wi-Fi, Bluetooth, …), OSD, focus timer, DND, screenshot/record
   desktop/hypr/         hyprland.lua (look, animations, keybinds) · clamshell.sh
   apps.nix · ai.nix · shell.nix · ghostty.nix · tmux.nix · git.nix · nvim.nix
 ```
@@ -30,11 +32,11 @@ Pieces of the desktop:
 
 | Piece | Tool |
 | --- | --- |
-| Bar | waybar: workspaces, media, weather + clock, focus timer, Bluetooth, Wi-Fi, volume, battery, DND, tray |
-| Launcher and all menus | fuzzel |
+| Bar | Quickshell (`home/desktop/shell/`): workspaces, media, weather, clock + calendar, focus timer, agents, Bluetooth, Wi-Fi, sound, battery + brightness, DND, tray. Each is a plugin in `shell/plugins/` with its own drop-down panel; `shell/Bar.qml` lists which plugins load and in what order |
+| Launcher and all menus | rofi, one shared theme in `home/desktop/rofi/` (launcher, power, Wi-Fi, Bluetooth, clipboard, AI, wallpaper, keys) |
 | Notifications and volume/brightness OSD | mako |
 | Lock / idle | hyprlock (fingerprint or password) / hypridle: dim at 4 min, lock at 5, screen off at 5.5, suspend at 15 |
-| Wi-Fi / Bluetooth / audio | `wifitui` / `bluetui` / `wiremix`, in floating terminals |
+| Wi-Fi / Bluetooth / sound | bar panels (click the icon, or Super+Ctrl+W / B / A); rofi versions `menu-wifi` / `menu-bluetooth` remain as fallbacks |
 | Wallpaper | pure black (no daemon). `Super + Shift + W` picks an image from `~/Pictures/wallpapers` |
 
 The palette lives at the top of `home/desktop/default.nix` (`c = { … }`).
@@ -48,7 +50,8 @@ The palette lives at the top of `home/desktop/default.nix` (`c = { … }`).
 | Super + Enter / Alt + Enter | Ghostty / Ghostty in tmux "Work" |
 | Super + Space | App launcher |
 | Super + S | Scratch terminal (drop-down, keeps running) |
-| Super + Ctrl + F | Focus timer: 25 min with notifications paused, then a 5 min break |
+| Super + Ctrl + F | Focus timer: 25 min with notifications paused, then a break (click the timer for 50 / 90 min sessions and today's total) |
+| Super + C / Super + I | Calendar / AI agents panel (running Claude, Codex, Grok sessions; start one in a recent project) |
 | Super + N | Do not disturb |
 | Super + Z | Zen mode (no gaps, borders or bar) |
 | Super + A | AI apps |
@@ -79,8 +82,14 @@ Zed, VS Code, IntelliJ, and Obsidian for notes.
 | `cleanup` | delete old generations (keeps the newest 5 and anything < 14 days) |
 
 Changes to the bar, notifications or Hyprland apply on the next login. To
-reload one without logging out: `systemctl --user restart waybar` (or `mako`),
-or `hyprctl reload`.
+reload one without logging out: `systemctl --user restart quickshell` (or
+`mako`), or `hyprctl reload`.
+
+**Adding a bar plugin:** create `home/desktop/shell/plugins/Name.qml` (copy a
+small one like `Dnd.qml`; wrap a panel in `Popout { name: "name" … }` to get a
+drop-down), add `Name { screenName: bar.screenName }` to `Bar.qml`, then
+`rebuild`. Colors and sizes live in `shell/Theme.qml`. For live editing:
+`qs -p ~/nixos-config/home/desktop/shell` reloads on every save.
 
 ## Updating
 

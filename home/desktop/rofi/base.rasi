@@ -1,0 +1,70 @@
+/* Kanagawa on black — shared by every rofi menu */
+* {
+    black:   #000000;
+    ink0:    #0d0d12;
+    ink1:    #16161d;
+    ink3:    #1f1f28;
+    ink4:    #2a2a37;
+    ink6:    #54546d;
+    gray:    #727169;
+    white:   #dcd7ba;
+    blue:    #7e9cd8;
+    violet:  #957fb8;
+    yellow:  #e6c384;
+    red:     #e46876;
+
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: transparent;
+    text-color: @white;
+    spacing: 0;
+}
+
+configuration {
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: [ MousePrimary ];
+    kb-cancel: "Escape,Super+space,Super+Escape";
+}
+
+window {
+    background-color: #0d0d12f5;
+    border: 1px;
+    border-color: @ink4;
+    border-radius: 14px;
+}
+
+mainbox { padding: 14px; spacing: 10px; children: [ inputbar, message, listview ]; }
+
+inputbar {
+    padding: 10px 14px;
+    spacing: 10px;
+    border-radius: 10px;
+    background-color: @ink1;
+    border: 1px;
+    border-color: @ink4;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @blue; }
+entry { placeholder: "search"; placeholder-color: @ink6; cursor: text; }
+
+message { padding: 8px 12px; border-radius: 10px; background-color: @ink1; }
+textbox { text-color: @gray; }
+
+listview { spacing: 2px; scrollbar: false; fixed-height: true; cycle: true; dynamic: true; }
+
+element {
+    padding: 8px 12px;
+    spacing: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @white; }
+element normal.active, element alternate.active { text-color: @blue; }
+element normal.urgent, element alternate.urgent { text-color: @red; }
+element selected.normal { background-color: @ink3; text-color: @white; border: 0 0 0 2px; border-color: @blue; }
+element selected.active { background-color: @ink3; text-color: @blue; border: 0 0 0 2px; border-color: @blue; }
+element selected.urgent { background-color: @ink3; text-color: @red; }
+element-icon { size: 22px; cursor: inherit; }
+element-text { vertical-align: 0.5; text-color: inherit; cursor: inherit; highlight: bold #e6c384; }

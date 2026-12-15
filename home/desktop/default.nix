@@ -1,9 +1,12 @@
-# The desktop: Hyprland + Waybar + fuzzel + mako + hyprlock/hypridle.
+# The desktop: Hyprland + Quickshell bar + rofi + mako + hyprlock/hypridle.
 # Look: pure-black base, Kanagawa accents, JetBrains Mono — minimal and fast.
 #
+#   shell/              Quickshell bar + panels (Wi-Fi, Bluetooth, sound, battery,
+#                       calendar, focus timer, agents, media, tray)
 #   hypr/hyprland.lua   compositor: look, animations, rules, keybinds
 #   hypr/clamshell.sh   lid / docking
-#   scripts.nix         menus (power, clipboard, wallpaper, AI, keys), osd,
+#   rofi/*.rasi         launcher + menu theme (Kanagawa on black)
+#   scripts.nix         menus (power, Wi-Fi, Bluetooth, clipboard, wallpaper, AI, keys), osd,
 #                       focus timer, screenshot/record, zen
 { config, lib, pkgs, ... }:
 
@@ -55,248 +58,33 @@ in
     brightnessctl
     playerctl
     libnotify
-    wifitui          # Wi-Fi TUI (NetworkManager)
-    bluetui          # Bluetooth TUI
+    rofi             # launcher + menus
+    quickshell       # bar (`qs`)
     wiremix          # audio mixer TUI
     pavucontrol
   ]);
 
-  # wifitui in Kanagawa
-  xdg.configFile."wifitui/theme.toml".text = ''
-    Primary = "#${c.blue}"
-    Subtle = "#${c.gray}"
-    Success = "#${c.green}"
-    Error = "#${c.red}"
-    Normal = "#${c.white}"
-    Disabled = "#${c.ink6}"
-    Border = "#${c.ink4}"
-    SignalHigh = "#${c.green}"
-    SignalLow = "#${c.orange}"
-    Saved = "#${c.springBlue}"
-    TitleIcon = "󰖩  "
-    NetworkSecureIcon = "󰌾 "
-    NetworkOpenIcon = "󰌿 "
-    NetworkUnknownIcon = "󰠥 "
-    NetworkSavedIcon = "󰆓 "
-    AccessPointIcon = "󰑩"
-  '';
-  home.sessionVariables.WIFITUI_THEME = "${config.xdg.configHome}/wifitui/theme.toml";
+  # rofi: launcher + every menu share one theme (./rofi/*.rasi)
+  xdg.configFile."rofi".source = ./rofi;
 
   # ---------------------------------------------------------------------------
-  # Bar
+  # Bar: Quickshell (./shell) — plugins in shell/plugins, listed in shell/Bar.qml
   # ---------------------------------------------------------------------------
-  programs.waybar = {
-    enable = true;
-    systemd.enable = true;
-    settings.main = {
-      layer = "top";
-      position = "top";
-      height = 30;
-      margin-top = 4;
-      margin-left = 8;
-      margin-right = 8;
-      spacing = 0;
-
-      modules-left = [ "hyprland/workspaces" "mpris" ];
-      modules-center = [ "custom/weather" "clock" ];
-      modules-right = [
-        "custom/recording" "custom/focus" "bluetooth" "network" "pulseaudio" "battery"
-        "custom/dnd" "group/tray-drawer"
-      ];
-
-      "hyprland/workspaces" = {
-        format = "{icon}";
-        format-icons = { active = "●"; default = "○"; empty = "·"; };
-        persistent-workspaces."*" = 5;
-      };
-      mpris = {
-        format = "  {title}";
-        format-paused = "  {title}";
-        max-length = 36;
-        tooltip-format = "{player} · {artist} — {title}";
-        ignored-players = [ "firefox" "chromium" ];
-      };
-      clock = {
-        format = "{:%a %b %d  %H:%M}";
-        tooltip-format = "<tt>{calendar}</tt>";
-        calendar.format.today = "<span color='#${c.blue}'><b>{}</b></span>";
-      };
-      "custom/weather" = {
-        exec = "bar-weather";
-        return-type = "json";
-        interval = 900;
-        restart-interval = 60;
-        on-click = term "weather" "bar-weather full";
-      };
-      "custom/recording" = {
-        exec = "rice-record status";
-        return-type = "json";
-        interval = "once";
-        signal = 8;
-        on-click = "rice-record stop";
-      };
-      "custom/focus" = {
-        exec = "focus status";
-        return-type = "json";
-        interval = 10;
-        signal = 10;
-        on-click = "focus toggle";
-        on-click-right = "focus skip";
-      };
-      bluetooth = {
-        format = "󰂯";
-        format-off = "󰂲";
-        format-disabled = "󰂲";
-        format-connected = "󰂱 {device_alias}";
-        format-connected-battery = "󰂱 {device_alias} {device_battery_percentage}%";
-        tooltip-format = "{controller_alias} · {num_connections} connected";
-        on-click = term "bt-tui" "bluetui";
-      };
-      network = {
-        format-wifi = "{icon} {essid}";
-        format-ethernet = "󰈀 wired";
-        format-disconnected = "󰤮 offline";
-        format-icons = [ "󰤯" "󰤟" "󰤢" "󰤥" "󰤨" ];
-        max-length = 20;
-        tooltip-format-wifi = "{essid} · {signalStrength}%\n{ipaddr} on {ifname}";
-        on-click = term "net-tui" "wifitui";
-        on-click-right = "nm-connection-editor";
-      };
-      pulseaudio = {
-        format = "{icon} {volume}%";
-        format-muted = "󰝟 muted";
-        format-icons.default = [ "󰕿" "󰖀" "󰕾" ];
-        format-icons.headphone = "󰋋";
-        scroll-step = 5;
-        on-click = term "audio-tui" "wiremix";
-        on-click-right = "osd mute";
-      };
-      battery = {
-        format = "{icon} {capacity}%";
-        format-charging = "󰂄 {capacity}%";
-        format-plugged = "󰚥 {capacity}%";
-        format-icons = [ "󰁺" "󰁼" "󰁾" "󰂀" "󰁹" ];
-        states = { warning = 20; critical = 10; };
-        tooltip-format = "{timeTo} · {power:.1f} W";
-      };
-      "custom/dnd" = {
-        exec = "dnd status";
-        return-type = "json";
-        interval = "once";
-        signal = 9;
-        on-click = "dnd toggle";
-      };
-      "group/tray-drawer" = {
-        orientation = "inherit";
-        drawer = { transition-duration = 300; children-class = "tray-child"; transition-left-to-right = false; };
-        modules = [ "custom/tray-arrow" "tray" ];
-      };
-      "custom/tray-arrow" = { format = "󰅁"; tooltip = false; };
-      tray = {
-        icon-size = 14;
-        spacing = 8;
-        ignored-entries = [ "nm-applet" "blueman" "blueman-applet" "bluetooth" ];
-      };
+  xdg.configFile."quickshell".source = ./shell;
+  systemd.user.services.quickshell = {
+    Unit = {
+      Description = "Quickshell bar";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
     };
-
-    style = ''
-      * {
-        font-family: "JetBrainsMono Nerd Font", monospace;
-        font-size: 12px;
-        font-weight: 500;
-        min-height: 0;
-        border: none;
-        border-radius: 0;
-      }
-      window#waybar { background: transparent; color: #${c.white}; }
-      tooltip { background: #${c.ink0}; border: 1px solid #${c.ink4}; border-radius: 10px; }
-      tooltip label { color: #${c.white}; padding: 2px 4px; }
-
-      /* pills */
-      .modules-left > widget > *,
-      .modules-center > widget > *,
-      .modules-right > widget > * {
-        background: alpha(#${c.ink0}, 0.92);
-        border: 1px solid #${c.ink4};
-        border-radius: 10px;
-        padding: 0 11px;
-        margin: 0 3px;
-      }
-      .modules-left > widget:first-child > * { margin-left: 0; }
-      .modules-right > widget:last-child > * { margin-right: 0; }
-
-      #workspaces { padding: 0 5px; }
-      #workspaces button {
-        color: #${c.ink6};
-        background: transparent;
-        padding: 0 5px;
-        border-radius: 8px;
-        transition: color 150ms ease, background 150ms ease;
-      }
-      #workspaces button.active { color: #${c.blue}; }
-      #workspaces button.urgent { color: #${c.red}; }
-      #workspaces button:hover { color: #${c.white}; background: #${c.ink3}; box-shadow: none; }
-
-      #clock { font-weight: 700; }
-      #custom-weather { color: #${c.oldWhite}; }
-      #mpris { color: #${c.pink}; }
-      #mpris.paused { color: #${c.gray}; }
-
-      #custom-focus { color: #${c.gray}; }
-      #custom-focus.work { color: #${c.yellow}; border-color: alpha(#${c.yellow}, 0.45); }
-      #custom-focus.break { color: #${c.green}; border-color: alpha(#${c.green}, 0.45); }
-
-      #bluetooth.connected { color: #${c.blue}; }
-      #bluetooth.off, #bluetooth.disabled { color: #${c.ink6}; }
-      #network.disconnected { color: #${c.red}; }
-      #pulseaudio.muted { color: #${c.gray}; }
-      #battery.charging, #battery.plugged { color: #${c.green}; }
-      #battery.warning:not(.charging) { color: #${c.orange}; }
-      #battery.critical:not(.charging) { color: #${c.red}; border-color: #${c.red}; }
-
-      #custom-dnd.on { color: #${c.gray}; }
-      #custom-recording { color: #${c.red}; border-color: alpha(#${c.red}, 0.6); }
-      #custom-tray-arrow { color: #${c.blue}; }
-    '';
-  };
-
-  # ---------------------------------------------------------------------------
-  # Launcher + all menus
-  # ---------------------------------------------------------------------------
-  programs.fuzzel = {
-    enable = true;
-    settings = {
-      main = {
-        terminal = "ghostty -e";
-        layer = "overlay";
-        font = "JetBrainsMono Nerd Font:size=11";
-        icon-theme = "Papirus-Dark";
-        prompt = ''"  "'';
-        width = 42;
-        lines = 9;
-        horizontal-pad = 20;
-        vertical-pad = 16;
-        inner-pad = 10;
-        line-height = 20;
-        letter-spacing = 0;
-        match-counter = true;
-        launch-prefix = "uwsm app --";
-      };
-      colors = {
-        background = "${c.ink0}f2";
-        text = "${c.white}ff";
-        prompt = "${c.blue}ff";
-        placeholder = "${c.gray}ff";
-        input = "${c.white}ff";
-        match = "${c.yellow}ff";
-        selection = "${c.ink4}ff";
-        selection-text = "${c.white}ff";
-        selection-match = "${c.yellow}ff";
-        counter = "${c.ink6}ff";
-        border = "${c.ink6}ff";
-      };
-      border = { width = 1; radius = 12; };
+    Service = {
+      ExecStart = "${pkgs.quickshell}/bin/qs";
+      Restart = "on-failure";
+      RestartSec = 1;
+      # the bar launches the helper scripts and apps from the user profile
+      Environment = [ "PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin" ];
     };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   # ---------------------------------------------------------------------------
